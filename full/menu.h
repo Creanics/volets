@@ -1,4 +1,5 @@
 typedef void (*ActionFn)(); // Type pour les fonctions d'action
+bool waitRelease;
 
 struct MenuItem {
   const char* label;
@@ -51,6 +52,7 @@ class Menu {
     void handle() {
       index = 0;
       lastMillis = millis();
+      waitRelease = true;   // ⛔ Bloquer les clics tant que pas relâché
       displayMenuLoop();
       lastMillis = millis() - 1;
     }
@@ -60,26 +62,28 @@ class Menu {
       bool pushStatus = !digitalRead(PIN_PUSH);
       bool conStatus  = !digitalRead(PIN_CON);
 
-      // BACK → quitter le menu
+      bool anyPressed = backStatus || pushStatus || conStatus;
+
+      // ⛔ Tant que le bouton utilisé pour ouvrir le menu n'est pas relâché
+      if (waitRelease) {
+          if (!anyPressed) {
+              waitRelease = false;  // 👍 Débloqué
+          }
+          return true;  // continuer l'affichage, mais IGNORER les clics
+      }
+
+      // BACK → quitter
       if (backStatus) {
-        #ifdef DEBUG
-          Serial.println("BACK → exit menu");
-        #endif
-        return false;
+          return false;
       }
 
-      // PUSH ou CONFIRM → exécuter action du menu
+      // PUSH / CONF → exécuter action
       if (pushStatus || conStatus) {
-        #ifdef DEBUG
-          if (pushStatus) Serial.println("PUSH → run action");
-          if (conStatus) Serial.println("CONFIRM → run action");
-        #endif
-
-        runAction();
+          runAction();
       }
 
-      return true; // continuer à afficher le menu
-  }
+      return true;
+    }
     
     void displayMenuLoop() {
       show = true;
