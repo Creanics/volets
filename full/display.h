@@ -10,8 +10,8 @@ const uint8_t* fonts[] = {
   u8g2_font_ncenB14_tr,  // grande (~setTextSize 3)
 };
 const int fontsDim[2][2] = {
-  {8,6},
-  {15,12}
+  { 8, 6 },
+  { 15, 12 }
 };
 
 

@@ -42,13 +42,15 @@ MenuItem menuItems[] = {
   { "Usine", configReset },
 };
 
-Menu myMenu(menuItems, sizeof(menuItems)/sizeof(MenuItem), 5000 ); 
+Menu myMenu(menuItems, sizeof(menuItems) / sizeof(MenuItem), 5000);
 
 ActionFn actionHandlers[] = {
   actionNone,
   actionOpenClose,
   actionPreferred,
-  [](){ myMenu.handle(); } // lambda pour inclure handleMenu
+  []() {
+    myMenu.handle();
+  }  // lambda pour inclure handleMenu
 };
 
 //  ===== MENU ==========
@@ -65,11 +67,11 @@ bool justPressed() {
 }
 
 void setup() {
-  #ifdef DEBUG
-    Serial.begin(9600);
-    while (!Serial)
-      ;
-  #endif
+#ifdef DEBUG
+  Serial.begin(9600);
+  while (!Serial)
+    ;
+#endif
 
   configManager.init();
   myMenu.setMenuTime(configManager.get().menuTime.value);
@@ -81,9 +83,9 @@ void setup() {
   pinMode(pinLed1, OUTPUT);
   pinMode(pinLed2, OUTPUT);
   pinMode(pinLed3, OUTPUT);
-  #ifdef DEBUG
-    Serial.println("INPUT OK");
-  #endif
+#ifdef DEBUG
+  Serial.println("INPUT OK");
+#endif
 
   u8g2.begin();        // initialisation de l'afficheur
   u8g2.clearBuffer();  // ça efface à la fois le buffer et l'écran
@@ -91,43 +93,43 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(PIN_TRA), rotateISR, CHANGE);
   attachInterrupt(digitalPinToInterrupt(PIN_TRB), rotateISR, CHANGE);
 
-  #ifdef DEBUG
-    Serial.println("Res");
-    char txt[20];  // buffer pour stocker le texte
-    sprintf(txt, "%dx%d", LCDWIDTH, LCDHEIGHT);
+#ifdef DEBUG
+  Serial.println("Res");
+  char txt[20];  // buffer pour stocker le texte
+  sprintf(txt, "%dx%d", LCDWIDTH, LCDHEIGHT);
 
-    Serial.print("SCREEN => ");
-    Serial.println(txt);
+  Serial.print("SCREEN => ");
+  Serial.println(txt);
 
-    int lineL = 50;
+  int lineL = 50;
 
-    u8g2.clearBuffer();
-    drawRect(0, 0, 123, 63);
-    Serial.println("drawRect");
-    centerText(txt);
-    u8g2.sendBuffer();
-    delay(2000);
-  #endif
+  u8g2.clearBuffer();
+  drawRect(0, 0, 123, 63);
+  Serial.println("drawRect");
+  centerText(txt);
+  u8g2.sendBuffer();
+  delay(2000);
+#endif
 
 
-  #ifdef DEBUG
-    u8g2.clearBuffer();
-    Serial.println("Config");
-    char textBuffer[10];
-    itoa(configManager.get().screenTime.value, textBuffer, 10);
-    centerText(textBuffer);
-    u8g2.sendBuffer();
+#ifdef DEBUG
+  u8g2.clearBuffer();
+  Serial.println("Config");
+  char textBuffer[10];
+  itoa(configManager.get().screenTime.value, textBuffer, 10);
+  centerText(textBuffer);
+  u8g2.sendBuffer();
 
-    int newTime = random(1000, 10000);
-    Serial.print("old time => ");
-    Serial.println(configManager.get().screenTime.value);
-    Serial.print("new time => ");
-    Serial.println(newTime);
-    configManager.get().screenTime.value = newTime;
-    configManager.saveUserConfig();
+  int newTime = random(1000, 10000);
+  Serial.print("old time => ");
+  Serial.println(configManager.get().screenTime.value);
+  Serial.print("new time => ");
+  Serial.println(newTime);
+  configManager.get().screenTime.value = newTime;
+  configManager.saveUserConfig();
 
-    delay(2000);
-  #endif
+  delay(2000);
+#endif
 
   delay(1000);
 }
@@ -152,11 +154,11 @@ void handleClicks() {
     actionHandlers[action]();
   }
 
-  #ifdef DEBUG
-    if (backStatus) Serial.println("BACK");
-    if (pushStatus) Serial.println("PUSH");
-    if (conStatus) Serial.println("CON");
-  #endif
+#ifdef DEBUG
+  if (backStatus) Serial.println("BACK");
+  if (pushStatus) Serial.println("PUSH");
+  if (conStatus) Serial.println("CON");
+#endif
 }
 
 void loop() {
@@ -167,9 +169,9 @@ void loop() {
   // 1️⃣ ÉCRAN OFF → un appui le rallume mais NE FAIT RIEN D’AUTRE
   if (!screenOn) {
     if (pressed) {
-      lastMillis = millis();  // rallume l’écran
-      screenWoken = true;     // indique qu'on vient de réveiller l'écran
-      waitReleaseAfterWake = true;   // 🆕 bloque les interactions
+      lastMillis = millis();        // rallume l’écran
+      screenWoken = true;           // indique qu'on vient de réveiller l'écran
+      waitReleaseAfterWake = true;  // 🆕 bloque les interactions
     }
 
     // afficher écran OFF
@@ -187,9 +189,9 @@ void loop() {
   }
   if (waitReleaseAfterWake) {
     if (!actionned()) {
-        waitReleaseAfterWake = false;  // on débloque quand TOUT est relâché
+      waitReleaseAfterWake = false;  // on débloque quand TOUT est relâché
     } else {
-        return;  // ⛔ NE PAS GÉRER LES CLICS
+      return;  // ⛔ NE PAS GÉRER LES CLICS
     }
   }
 
@@ -201,20 +203,20 @@ void loop() {
 
   int left = 0;
   int right = 0;
-  #ifdef AUTORUN
-    if (rotaryPos + rotarySens > limits[1] || rotaryPos + rotarySens < limits[0]) {
-      rotarySens *= -1;
-    }
-    rotaryPos += rotarySens;
-  #endif
-  #ifdef RANDOM
-    left = random(left - rotarySens, left + rotarySens);     // position aléatoire entre 0 et rotaryPos
-    right = random(right - rotarySens, right - rotarySens);  // position aléatoire entre 0 et rotaryPos
-  #endif
-  #ifndef RANDOM
-    left = -rotaryPos;
-    right = -180 + rotaryPos;
-  #endif
+#ifdef AUTORUN
+  if (rotaryPos + rotarySens > limits[1] || rotaryPos + rotarySens < limits[0]) {
+    rotarySens *= -1;
+  }
+  rotaryPos += rotarySens;
+#endif
+#ifdef RANDOM
+  left = random(left - rotarySens, left + rotarySens);     // position aléatoire entre 0 et rotaryPos
+  right = random(right - rotarySens, right - rotarySens);  // position aléatoire entre 0 et rotaryPos
+#endif
+#ifndef RANDOM
+  left = -rotaryPos;
+  right = -180 + rotaryPos;
+#endif
 
 
   char bufferRot[3];
@@ -229,14 +231,14 @@ void loop() {
     rightPos -= fontsDim[FONT_SIZE][1];
   }
 
-  #ifdef DEBUG
-    // Serial.print("rotaryPos => ");
-    // Serial.println(rotaryPos);
-    // Serial.print("left => ");
-    // Serial.println(left);
-    // Serial.print("right => ");
-    // Serial.println(right);
-  #endif
+#ifdef DEBUG
+  // Serial.print("rotaryPos => ");
+  // Serial.println(rotaryPos);
+  // Serial.print("left => ");
+  // Serial.println(left);
+  // Serial.print("right => ");
+  // Serial.println(right);
+#endif
   itoa(abs(left), bufferLeft, 10);
   text(bufferLeft, 1, 1);  // affichage position Left
   itoa((180 - abs(right)), bufferRight, 10);
@@ -254,11 +256,11 @@ void loop() {
   }
 
   rotated = false;
-  #ifdef AUTORUN
-    delay(100);
-  #else
-    delay(10);
-  #endif
+#ifdef AUTORUN
+  delay(100);
+#else
+  delay(10);
+#endif
 }
 
 void rotateISR() {
@@ -266,20 +268,20 @@ void rotateISR() {
   if (result) {
     rotated = true;
     if (result == DIR_CW) {
-      if(myMenu.isDisplayed()){
+      if (myMenu.isDisplayed()) {
         myMenu.next();
-      }else{
+      } else {
         if (rotaryPos + rotarySteps <= limits[1]) {
           rotaryPos += rotarySteps;
         }
       }
     } else {
-      if(myMenu.isDisplayed()){
+      if (myMenu.isDisplayed()) {
         myMenu.prev();
-      }else{
-      if (rotaryPos - rotarySteps >= limits[0]) {
-        rotaryPos -= rotarySteps;
-      }
+      } else {
+        if (rotaryPos - rotarySteps >= limits[0]) {
+          rotaryPos -= rotarySteps;
+        }
       }
     }
     lastMillis = millis();
