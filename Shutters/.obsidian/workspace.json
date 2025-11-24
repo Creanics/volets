@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Composants/Alimentaion 12V.md",
+                "file": "Features.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Alimentaion 12V"
+              "title": "Features"
             }
           }
         ]
@@ -94,7 +94,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Composants/Alimentaion 12V.md",
+                "file": "Features.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -104,7 +104,7 @@
                 "unlinkedCollapsed": true
               },
               "icon": "links-coming-in",
-              "title": "Backlinks for Alimentaion 12V"
+              "title": "Backlinks for Features"
             }
           },
           {
@@ -113,12 +113,12 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Composants/Alimentaion 12V.md",
+                "file": "Features.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
               "icon": "links-going-out",
-              "title": "Outgoing links from Alimentaion 12V"
+              "title": "Outgoing links from Features"
             }
           },
           {
@@ -142,13 +142,13 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Composants/Alimentaion 12V.md",
+                "file": "Features.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "Outline of Alimentaion 12V"
+              "title": "Outline of Features"
             }
           }
         ]
@@ -205,16 +205,17 @@
   },
   "active": "865ec125a6fa1a75",
   "lastOpenFiles": [
+    "Liste des composants.md",
+    "Features.md",
+    "Projet.md",
+    "Composants/Alimentaion 12V.md",
     "menu.md",
     "Composants/Arduino UNO R4 Minima.md",
     "Composants/LM2596.md",
-    "Composants/Alimentaion 12V.md",
     "Composants",
     "Composants/AS5600.md",
     "Composants/Double MC33886.md",
     "Composants/IHM.md",
-    "Projet.md",
-    "Liste des composants.md",
     "images/IHM.png",
     "images/converter.png",
     "images/powerSupply.png",
