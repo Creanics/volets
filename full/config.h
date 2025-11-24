@@ -86,9 +86,11 @@ public:
 
   // Réinitialiser la config
   void reset() {
+    printDebug();
     save(factoryConfig);
     EEPROM.put(MAGIC_ADDRESS, MAGIC_NUMBER);
     load(userConfig);
+    printDebug();
   }
 
   // Forcer sauvegarde de la config modifiée
@@ -132,9 +134,3 @@ public:
 };
 
 ConfigManager configManager;
-
-void configReset() {
-  configManager.printDebug();
-  configManager.reset();
-  configManager.printDebug();
-}

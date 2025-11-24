@@ -39,7 +39,9 @@ MenuItem menuItems[] = {
   { "Bascule", blink1 },
   { "Favoris", blink2 },
   { "Parametres", blink3 },
-  { "Usine", configReset },
+  { "Usine", []() {
+    configManager.reset();
+   } },
 };
 
 Menu myMenu(menuItems, sizeof(menuItems) / sizeof(MenuItem), 5000);
