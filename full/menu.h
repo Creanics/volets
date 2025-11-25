@@ -1,10 +1,7 @@
-typedef void (*ActionFn)();  // Type pour les fonctions d'action
-bool waitRelease;
+#ifndef MENU_H
+#define MENU_H
 
-struct MenuItem {
-  const char* label;
-  ActionFn action;
-};
+bool waitRelease;
 
 class Menu {
 private:
@@ -30,19 +27,7 @@ public:
   }
 
   void draw() {
-    u8g2.clearBuffer();
-    for (int i = 0; i < size; i++) {
-      if (i == index) {
-        u8g2.setDrawColor(1);  // texte sélectionné
-        u8g2.drawBox(0, i * (fontsDim[FONT_SIZE][0] + 1), LCDWIDTH - 2, fontsDim[FONT_SIZE][0] + 1);
-        u8g2.setDrawColor(0);  // texte sur fond blanc
-      } else {
-        u8g2.setDrawColor(1);  // texte normal
-      }
-      u8g2.setCursor(2, i * (fontsDim[FONT_SIZE][0] + 1) + fontsDim[FONT_SIZE][0]);
-      u8g2.print(items[i].label);
-    }
-    u8g2.sendBuffer();
+    display.list(items, size, index);
   }
 
   void runAction() {
@@ -113,3 +98,5 @@ public:
     return show;
   }
 };
+
+#endif

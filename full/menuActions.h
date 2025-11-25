@@ -1,3 +1,6 @@
+#ifndef MENU_ACTIONS_H
+#define MENU_ACTIONS_H
+
 void blink(int pin) {
   unsigned long baseMillis = millis();
   int time = 5000;
@@ -30,15 +33,29 @@ void toggle(int pin) {
 
 // ================================
 
+
+void blink1() {
+  blink(pinLed1);
+}
+void blink2() {
+  blink(pinLed2);
+}
+void blink3() {
+  blink(pinLed3);
+}
+
+
 void openClose() {
 #ifdef DEBUG
   Serial.println("openClose");
 #endif
+blink1();
 }
 void openPreferred() {
-#ifdef DEBUG
+  #ifdef DEBUG
   Serial.println("openPreferred");
-#endif
+  #endif
+  blink2();
 }
 
 void actionNone() {}
@@ -55,12 +72,4 @@ void actionPreferred() {
   openClose();
 }
 
-void blink1() {
-  blink(pinLed1);
-}
-void blink2() {
-  blink(pinLed2);
-}
-void blink3() {
-  blink(pinLed3);
-}
+#endif

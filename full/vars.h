@@ -1,6 +1,9 @@
+#ifndef VARS_H
+#define VARS_H
+
 U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0);
 
-// #define DEBUG
+#define DEBUG
 // #define RANDOM
 // #define AUTORUN
 
@@ -14,3 +17,4 @@ U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0);
 #define FONT_H      8
 #define FONT_SIZE   1
 
+#endif

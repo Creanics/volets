@@ -1,3 +1,6 @@
+#ifndef CONFIG_MANAGER_H
+#define CONFIG_MANAGER_H
+
 #include <EEPROM.h>
 #define MAX_ARRAY_SIZE 10
 
@@ -134,3 +137,5 @@ public:
 };
 
 ConfigManager configManager;
+
+#endif
