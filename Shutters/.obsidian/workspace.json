@@ -157,6 +157,7 @@
   },
   "left-ribbon": {
     "hiddenItems": {
+      "bases:Create new base": false,
       "switcher:Open quick switcher": false,
       "graph:Open graph view": false,
       "canvas:Create new canvas": false,
@@ -165,42 +166,7 @@
       "command-palette:Open command palette": false
     }
   },
-  "floating": {
-    "id": "e0cc3ffe8790d36a",
-    "type": "floating",
-    "children": [
-      {
-        "id": "78361e8ac123a8dd",
-        "type": "window",
-        "children": [
-          {
-            "id": "37c7e6e555f8d35f",
-            "type": "tabs",
-            "children": [
-              {
-                "id": "93b7307357f8fc40",
-                "type": "leaf",
-                "state": {
-                  "type": "graph",
-                  "state": {},
-                  "icon": "lucide-git-fork",
-                  "title": "Graph view"
-                }
-              }
-            ]
-          }
-        ],
-        "direction": "vertical",
-        "x": 654,
-        "y": 23,
-        "width": 2216,
-        "height": 1352,
-        "maximize": false,
-        "zoom": 0
-      }
-    ]
-  },
-  "active": "93b7307357f8fc40",
+  "active": "865ec125a6fa1a75",
   "lastOpenFiles": [
     "Features.md",
     "Liste des composants.md",
