@@ -7,7 +7,6 @@ int pinLed1 = 8;
 int pinLed2 = 9;
 int pinLed3 = 10;
 
-
 #include "vars.h"
 #include "config.h"
 
@@ -106,9 +105,9 @@ void setup() {
   int lineL = 50;
 
   u8g2.clearBuffer();
-  drawRect(0, 0, 123, 63);
+  display.drawRect(0, 0, 123, 63);
   Serial.println("drawRect");
-  centerText(txt);
+  display.centerText(txt);
   u8g2.sendBuffer();
   delay(2000);
 #endif
@@ -119,7 +118,7 @@ void setup() {
   Serial.println("Config");
   char textBuffer[10];
   itoa(configManager.get().screenTime.value, textBuffer, 10);
-  centerText(textBuffer);
+  display.centerText(textBuffer);
   u8g2.sendBuffer();
 
   int newTime = random(1000, 10000);
@@ -225,12 +224,12 @@ void loop() {
   char bufferLeft[3];
   char bufferRight[3];
   int rightPos = LCDWIDTH - 2;
-  rightPos -= fontsDim[FONT_SIZE][1];
+  rightPos -= display.fontsDim[FONT_SIZE][1];
   if ((180 - abs(right)) >= 10) {
-    rightPos -= fontsDim[FONT_SIZE][1];
+    rightPos -= display.fontsDim[FONT_SIZE][1];
   }
   if ((180 - abs(right)) >= 100) {
-    rightPos -= fontsDim[FONT_SIZE][1];
+    rightPos -= display.fontsDim[FONT_SIZE][1];
   }
 
 #ifdef DEBUG
@@ -242,14 +241,14 @@ void loop() {
   // Serial.println(right);
 #endif
   itoa(abs(left), bufferLeft, 10);
-  text(bufferLeft, 1, 1);  // affichage position Left
+  display.text(bufferLeft, 1, 1);  // affichage position Left
   itoa((180 - abs(right)), bufferRight, 10);
-  text(bufferRight, rightPos, 1);  // affichage position Right
+  display.text(bufferRight, rightPos, 1);  // affichage position Right
   itoa(rotaryPos, bufferRot, 10);
-  centerText(bufferRot);  // affichage position générale
+  display.centerText(bufferRot);  // affichage position générale
 
-  drawLineAngle_trig(33, 63, left, 30);   // ligne Left
-  drawLineAngle_trig(95, 63, right, 30);  // ligne Right
+  display.drawLineAngle(33, 63, left, 30);   // ligne Left
+  display.drawLineAngle(95, 63, right, 30);  // ligne Right
 
   u8g2.sendBuffer();
 

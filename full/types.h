@@ -28,7 +28,4 @@ struct MenuItem {
   ActionFn action;
 };
 
-
-
-
 #endif

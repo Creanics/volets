@@ -6,6 +6,8 @@
 #define WHITE 1
 #define BLACK 0
 
+#include "types.h"
+
 class DisplayManager {
 private:
     U8G2 &u8g2;
@@ -16,12 +18,12 @@ private:
         u8g2_font_ncenB14_tr   // grande
     };
 
+
+public:
     const int fontsDim[2][2] = {
         { 8, 6 },   // hauteur , largeur
         { 15, 12 }
     };
-
-public:
     DisplayManager(U8G2 &u8g2) : u8g2(u8g2) {}
 
     void init() {
@@ -112,14 +114,16 @@ public:
       clear();
       for (int i = 0; i < size; i++) {
         if (i == index) {
-          u8g2.setDrawColor(1);  // texte sélectionné
-          drawRect(0, i * (fontsDim[FONT_SIZE][0] + 1), LCDWIDTH - 2, fontsDim[FONT_SIZE][0] + 1);
-          u8g2.setDrawColor(0);  // texte sur fond blanc
+          setFontSize(1);
+          u8g2.setDrawColor(0);  // texte sélectionné
+          // drawRect(0, i * (fontsDim[FONT_SIZE][0]), LCDWIDTH - 2, fontsDim[FONT_SIZE][0] + 1, true);
         } else {
+          setFontSize(0);
           u8g2.setDrawColor(1);  // texte normal
         }
         text(items[i].label, 2, i * fontsDim[FONT_SIZE][0] + 1);
       }
+      u8g2.setDrawColor(1);
       display();
     }
 
