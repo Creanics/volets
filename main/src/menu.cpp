@@ -5,6 +5,7 @@
 #include "menu.h"
 #include "./utils.h"
 #include "./display.h"
+#include "./list.h"
 #include "../config.h"
 
 
@@ -73,50 +74,66 @@ void Menu::RotaryRotate(Rotary& rot){
   SerialPrint(position);
   SerialPrintLn(" =====");
 
-  instance->selected = position;
+  instance->_selected = position;
+  instance->displayList();
 }
 
-void Menu::show(){
-  display.clear();
-  display.centerText(selected);
-  display.display();
+void Menu::displayList(){
+  int limit = 4;
+
+  int min = (_selected / limit) * limit;
+  int max = min + limit - 1;
+  if (max >= _itemsCount) max = _itemsCount - 1;
+
+  ListItem list[4];
+  int n = 0;
+  for (int i = min; i <= max; i++) {
+    list[n++] = ListItem(_items[i].getLabel()); // n = 0..3
+  }
+
+  display.list(list, n, _selected - min); // index sélectionné local
+
+  
 }
 
 void Menu::handle(){
   // BckBtn.loop();
-  // PshBtn.loop();
+  PshBtn.loop();
   // ConBtn.loop();
   rotary.loop();
-  show();
 }
 
-Menu::Menu(Display& disp)  // reçoit un Display
-  : display(disp)           // initialise la référence
+Menu::Menu(Display& disp, MenuItem* items, int itemCount)  // reçoit un Display
+  : display(disp), _items(items), _itemsCount(itemCount)
 {
   instance = this;
 
   checkVars();
 
-  selected = 0;
+  _selected = 0;
+  _indexMax = _itemsCount;
 
   // == Handle Buttons ====
 
-  BckBtn.begin(BACK_BTN_PIN);
+  // BckBtn.begin(BACK_BTN_PIN);
   PshBtn.begin(PUSH_BTN_PIN);
-  ConBtn.begin(CONFIRM_BTN_PIN);
+  // ConBtn.begin(CONFIRM_BTN_PIN);
 
-  BckBtn.setTapHandler([this](Button2 &btn){
-    this->click(btn);
-  });
+  // BckBtn.setTapHandler([this](Button2 &btn){
+  //   this->click(btn);
+  // });
   PshBtn.setTapHandler([this](Button2 &btn){
-    this->click(btn);
+    this->_items[_selected].execute();
   });
-  ConBtn.setTapHandler([this](Button2 &btn){
-    this->click(btn);
-  });
+  // ConBtn.setTapHandler([this](Button2 &btn){
+  //   this->click(btn);
+  // });
 
   // == Handle Rotary ====
 
-  rotary.begin(ROTARY_PIN1, ROTARY_PIN2, CLICKS_PER_STEP, MIN_POS, MAX_POS, START_POS, INCREMENT);
+  SerialPrintLn(_indexMin);
+  SerialPrintLn(_indexMax);
+  rotary.begin(ROTARY_PIN1, ROTARY_PIN2, CLICKS_PER_STEP, _indexMin, _indexMax, START_POS, INCREMENT);
   rotary.setChangedHandler(RotaryRotate);
+  displayList();
 }

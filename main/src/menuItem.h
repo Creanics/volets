@@ -2,18 +2,19 @@
 #ifndef MENU_ITEM_H
 #define MENU_ITEM_H
 
-#include <string.h>
-
 class MenuItem {
-private:
-  void callbackFn();
+  private:
+    bool _selected;
+    char _label[20];
+    void (*callbackFn)();   // pointeur vers fonction void f()
+  public:
+    void select(bool selected = true);
+    MenuItem();
+    MenuItem(const char* label, void (*cBackFn)(), bool selected = false);
 
-  char name[];
-  bool selected = false;
-public:
-  MenuItem();
-
-  void execute();
+    bool isSelected();
+    char* getLabel();
+    void execute();
 };
 
 #endif

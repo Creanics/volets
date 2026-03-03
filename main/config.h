@@ -14,4 +14,4 @@
 #define PUSH_BTN_PIN    3
 #define CONFIRM_BTN_PIN 2
 
-// #define DEBUG
+#define DEBUG

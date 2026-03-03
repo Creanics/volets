@@ -4,12 +4,18 @@
 #include "Button2.h"
 #include "Rotary.h"
 #include "./display.h"
+#include "./menuItem.h"
 
 class Menu {
 private:
   static Menu* instance;
+  MenuItem* _items;
 
-  int selected;
+  int _itemsCount;
+  int _selected;
+
+  int _indexMin = -1;
+  int _indexMax = 0;
 
   Button2 BckBtn;
   Button2 PshBtn;
@@ -22,10 +28,10 @@ private:
   static void RotaryRotate(Rotary& rot);
   
   Display& display;
-  void show();
+  void displayList();
 
 public:
-  Menu(Display& display);
+  Menu(Display& display, MenuItem* items, int itemsCount);
   void init();
   void handle();
 };

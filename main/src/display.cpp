@@ -77,27 +77,29 @@ void Display::text(int txt, int x, int y)
 //   text(buffer, x, y, squared, filled);
 // }
 
-void Display::list(ListItem *items, int size, int index = -1)
+void Display::list(ListItem* list, int size, int index)
 {
   clear();
+
   for (int i = 0; i < size; i++)
   {
-    if (i == index)
-    {
-      setFontSize(1);
-      u8g2.setDrawColor(0); // texte sélectionné
-      // drawRect(0, i * (fontsDim[FONT_SIZE][0]), LCDWIDTH - 2, fontsDim[FONT_SIZE][0] + 1, true);
+    char txt[24]; // 2 chars "> " + 20 max label + '\0'
+
+    if (i == index) {
+      snprintf(txt, sizeof(txt), "> %s", list[i].getLabel());
+    } else {
+      snprintf(txt, sizeof(txt), " %s", list[i].getLabel());
     }
-    else
-    {
-      setFontSize(0);
-      u8g2.setDrawColor(1); // texte normal
-    }
-    text(items[i].getLabel(), 2, i * fontsDim[currentFont][0] + 1);
+
+    setFontSize(0);
+    u8g2.setDrawColor(1);
+    text(txt, 2, i * (fontsDim[currentFont][0] + 1));
   }
+
   u8g2.setDrawColor(1);
   display();
 }
+
 
 // --- Texte centré ---
 void Display::centerText(const char *txt)

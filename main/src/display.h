@@ -18,13 +18,12 @@ class Display {
             u8g2_font_t0_16_mf ,  // petite/moyenne
             u8g2_font_chargen_92_mf     // grande
         };
-
-
-    public:
         const int fontsDim[2][2] = {
-            { 10, 6 },   // hauteur , largeur
+            { 14, 6 },   // hauteur , largeur
             { 14, 10 }
         };
+
+    public:
         Display(U8G2 &display) : u8g2(display) {}
 
         void init();
@@ -36,7 +35,7 @@ class Display {
         void text(const char* txt, int x, int y);
         void text(int txt, int x, int y);
 
-        void list( ListItem* items, int size, int index);
+        void list( ListItem* list, int size, int index = 0);
 
         void centerText(const char* txt);
         void centerText(const char* const lines[], int count);
