@@ -1,11 +1,11 @@
 {
-  "collapse-filter": false,
+  "collapse-filter": true,
   "search": "",
   "showTags": false,
   "showAttachments": true,
   "hideUnresolved": false,
   "showOrphans": true,
-  "collapse-color-groups": false,
+  "collapse-color-groups": true,
   "colorGroups": [
     {
       "query": "path:Composants  ",
@@ -33,5 +33,5 @@
   "linkStrength": 1,
   "linkDistance": 216,
   "scale": 0.7132754626224465,
-  "close": false
+  "close": true
 }

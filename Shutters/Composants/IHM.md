@@ -16,3 +16,4 @@ GND
 VCC ⇒ 3.3V
 
 Pour l’écran ⇒ U8g2lib
+Pour le Knob  ⇒ Rotary
