@@ -4,7 +4,9 @@
 
 #include "menu.h"
 #include "./utils.h"
+#include "./display.h"
 #include "../config.h"
+
 
 Menu* Menu::instance = nullptr; // Pour pouvoir accéder aux valeurs depuis RotaryRotate à cause de la lib Rotary
 
@@ -74,21 +76,28 @@ void Menu::RotaryRotate(Rotary& rot){
   instance->selected = position;
 }
 
-void Menu::display(){
-  
+void Menu::show(){
+  display.clear();
+  display.centerText(selected);
+  display.display();
 }
 
 void Menu::handle(){
-  BckBtn.loop();
-  PshBtn.loop();
-  ConBtn.loop();
+  // BckBtn.loop();
+  // PshBtn.loop();
+  // ConBtn.loop();
   rotary.loop();
+  show();
 }
 
-Menu::Menu() {
+Menu::Menu(Display& disp)  // reçoit un Display
+  : display(disp)           // initialise la référence
+{
   instance = this;
 
   checkVars();
+
+  selected = 0;
 
   // == Handle Buttons ====
 

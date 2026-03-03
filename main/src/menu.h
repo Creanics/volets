@@ -1,9 +1,9 @@
-
 #ifndef MENU_H
 #define MENU_H
 
 #include "Button2.h"
 #include "Rotary.h"
+#include "./display.h"
 
 class Menu {
 private:
@@ -19,12 +19,14 @@ private:
   void checkVars();
 
   Rotary rotary;
-
   static void RotaryRotate(Rotary& rot);
+  
+  Display& display;
+  void show();
 
-  void display();
 public:
-  Menu();
+  Menu(Display& display);
+  void init();
   void handle();
 };
 

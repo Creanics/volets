@@ -7,14 +7,14 @@
 template<typename T>
 inline void SerialPrint(const T& text){
   #ifdef DEBUG
-    Serial.print(text);
+    if(Serial) Serial.print(text);
   #endif
 }
 
 template<typename T>
 inline void SerialPrintLn(const T& text){
   #ifdef DEBUG
-    Serial.println(text);
+    if(Serial) Serial.println(text);
   #endif
 }
 #endif

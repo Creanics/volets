@@ -1,7 +1,7 @@
 // ===== ROTARY ==========
 // = Pins =
-#define ROTARY_PIN1 9
-#define ROTARY_PIN2 10
+#define ROTARY_PIN1 10
+#define ROTARY_PIN2 9
 // = Config =
 #define CLICKS_PER_STEP 4
 #define MIN_POS         -1
@@ -14,4 +14,4 @@
 #define PUSH_BTN_PIN    3
 #define CONFIRM_BTN_PIN 2
 
-#define DEBUG
+// #define DEBUG
