@@ -61,21 +61,39 @@ void Menu::RotaryRotate(Rotary& rot){
   const int minPos = rot.getLowerBound();
   const int maxPos = rot.getUpperBound();
 
-  if (position == maxPos) {
-    position = minPos + 1;
+  if(!instance->_inCbkFn){
+    
+    if (position == maxPos) {
+      position = minPos + 1;
+      rot.resetPosition(position, false);
+    }
+    else if (position == minPos) {
+      position = maxPos - 1;
+      rot.resetPosition(position, false);
+    }
+
+    SerialPrint("===== ");
+    SerialPrint(position);
+    SerialPrintLn(" =====");
+
+    instance->_selected = position;
+    instance->displayList();
+    return;
+  }else{
+    if (position == -1) {
+      instance->_inputValue--;
+    }
+    else if (position == 1) {
+      instance->_inputValue++;
+    }
+    position = 0;
     rot.resetPosition(position, false);
-  }
-  else if (position == minPos) {
-    position = maxPos - 1;
-    rot.resetPosition(position, false);
+    
+    SerialPrint("Value: ");
+    SerialPrintLn(instance->_inputValue);
   }
 
-  SerialPrint("===== ");
-  SerialPrint(position);
-  SerialPrintLn(" =====");
 
-  instance->_selected = position;
-  instance->displayList();
 }
 
 void Menu::displayList(){
@@ -123,7 +141,29 @@ Menu::Menu(Display& disp, MenuItem* items, int itemCount)  // reçoit un Display
   //   this->click(btn);
   // });
   PshBtn.setTapHandler([this](Button2 &btn){
-    this->_items[_selected].execute();
+    MenuItem& Item = this->_items[_selected];
+
+    if(!Item.hasCallBckFnAction){
+      Item.execute();
+    }else{
+
+      if(!this->_inCbkFn){
+        this->_saveIndex = _selected;
+        this->_selected = 0;
+        
+        this->_inCbkFn = true;
+        this->_inputValue = this->rotary.getPosition();
+        SerialPrint("Mode input ON, value=");
+        SerialPrintLn(this->_inputValue);
+        return;
+      }
+
+      Item.execute();
+      this->_inCbkFn = false;
+      this->_selected = _saveIndex;
+      this->rotary.resetPosition(this->_selected, false);
+      this->displayList();
+    }
   });
   // ConBtn.setTapHandler([this](Button2 &btn){
   //   this->click(btn);
@@ -136,4 +176,9 @@ Menu::Menu(Display& disp, MenuItem* items, int itemCount)  // reçoit un Display
   rotary.begin(ROTARY_PIN1, ROTARY_PIN2, CLICKS_PER_STEP, _indexMin, _indexMax, START_POS, INCREMENT);
   rotary.setChangedHandler(RotaryRotate);
   displayList();
+}
+
+int Menu::getInputValue(){
+  if (!instance) return 0;
+  return instance->_inputValue;
 }

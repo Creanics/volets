@@ -16,6 +16,10 @@ private:
 
   int _indexMin = -1;
   int _indexMax = 0;
+  int _inputValue = 0;
+  int _saveIndex = 0;
+
+  bool _inCbkFn = false;
 
   Button2 BckBtn;
   Button2 PshBtn;
@@ -34,6 +38,7 @@ public:
   Menu(Display& display, MenuItem* items, int itemsCount);
   void init();
   void handle();
+  static int getInputValue();
 };
 
 #endif

@@ -4,15 +4,13 @@
 
 class MenuItem {
   private:
-    bool _selected;
     char _label[20];
     void (*callbackFn)();   // pointeur vers fonction void f()
   public:
-    void select(bool selected = true);
+    bool hasCallBckFnAction;
     MenuItem();
-    MenuItem(const char* label, void (*cBackFn)(), bool selected = false);
+    MenuItem(const char* label, void (*cBackFn)(), bool hasCallBckFnAction = false);
 
-    bool isSelected();
     char* getLabel();
     void execute();
 };

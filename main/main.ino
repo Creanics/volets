@@ -11,9 +11,8 @@ Menu* menu = nullptr;
 const int nbPinsLeds = 9;
 int pinsLeds[nbPinsLeds][2] = {{0, 0},{1, 0},{5, 0},{6, 0},{7, 0},{8, 0},{11, 0},{12, 0},{13, 0}};
 
-void cBackTest(int nb){
-  SerialPrint("Test fonction callback ");
-  SerialPrintLn(nb);
+void cBackTest(){
+  SerialPrintLn("Test fonction callback");
 }
 void toggle(int pinIndex){
   pinIndex--;
@@ -106,7 +105,8 @@ MenuItem menuItems[] = {
   MenuItem("Led n9", toggle9),
   MenuItem("Random 1+", randomToggle),
   MenuItem("Random 1", randomToggleSimple),
-  MenuItem("Vague", wave)
+  MenuItem("Vague", wave),
+  MenuItem("Test", cBackTest, true)
 };
 // MenuItem menuItems[nbPinsLeds];
 
