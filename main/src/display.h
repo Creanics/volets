@@ -49,6 +49,8 @@ class Display {
 
         void clear();
         void display();
+
+        int getFontH();
 };
 
 #endif

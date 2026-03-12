@@ -88,9 +88,11 @@ void Menu::RotaryRotate(Rotary& rot){
     }
     position = 0;
     rot.resetPosition(position, false);
+
+    instance->_items[instance->_selected].executeSecondAction(instance->_inputValue);
     
-    SerialPrint("Value: ");
-    SerialPrintLn(instance->_inputValue);
+    // SerialPrint("Value: ");
+    // SerialPrintLn(instance->_inputValue);
   }
 
 
@@ -141,29 +143,48 @@ Menu::Menu(Display& disp, MenuItem* items, int itemCount)  // reçoit un Display
   //   this->click(btn);
   // });
   PshBtn.setTapHandler([this](Button2 &btn){
+    SerialPrintLn("PshBtn");
+    // MenuItem& Item = !this->_inCbkFn ? this->_items[_selected] : this->_items[_saveIndex];
     MenuItem& Item = this->_items[_selected];
 
-    if(!Item.hasCallBckFnAction){
+    if(!Item.hasSecondAction){
       Item.execute();
     }else{
+      if(!_inCbkFn){
+        _inCbkFn = true;
+        _inputValue = Item.defaultValueSecondAction;
+        _items[_selected].executeSecondAction(_inputValue);
+      }else{
+        Item.defaultValueSecondAction = _inputValue;
+        Item.saveConfig();
+        Item.execute();
 
-      if(!this->_inCbkFn){
-        this->_saveIndex = _selected;
-        this->_selected = 0;
-        
-        this->_inCbkFn = true;
-        this->_inputValue = this->rotary.getPosition();
-        SerialPrint("Mode input ON, value=");
-        SerialPrintLn(this->_inputValue);
-        return;
+        _inCbkFn = false;
+        displayList();
       }
-
-      Item.execute();
-      this->_inCbkFn = false;
-      this->_selected = _saveIndex;
-      this->rotary.resetPosition(this->_selected, false);
-      this->displayList();
     }
+
+    // if(!Item.hasCallBckFnAction){
+    //   Item.execute();
+    // }else{
+
+    //   if(!this->_inCbkFn){
+    //     this->_saveIndex = _selected;
+    //     this->_selected = 0;
+        
+    //     this->_inCbkFn = true;
+    //     this->_inputValue = this->rotary.getPosition();
+    //     SerialPrint("Mode input ON, value=");
+    //     SerialPrintLn(this->_inputValue);
+    //     return;
+    //   }
+
+    //   Item.execute();
+    //   this->_inCbkFn = false;
+    //   this->_selected = _saveIndex;
+    //   this->rotary.resetPosition(this->_selected, false);
+    //   this->displayList();
+    // }
   });
   // ConBtn.setTapHandler([this](Button2 &btn){
   //   this->click(btn);

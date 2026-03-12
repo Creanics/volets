@@ -17,7 +17,6 @@ private:
   int _indexMin = -1;
   int _indexMax = 0;
   int _inputValue = 0;
-  int _saveIndex = 0;
 
   bool _inCbkFn = false;
 

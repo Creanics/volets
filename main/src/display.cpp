@@ -102,16 +102,50 @@ void Display::list(ListItem* list, int size, int index)
 
 
 // --- Texte centré ---
+// void Display::centerText(const char *txt)
+// {
+//   int width = strlen(txt) * fontsDim[currentFont][1];
+//   int height = fontsDim[currentFont][0];
+
+//   int top = (LCDHEIGHT - height) / 2;
+//   int left = (LCDWIDTH - width) / 2 - 1;
+
+//   text(txt, left, top);
+// }
 void Display::centerText(const char *txt)
 {
-  int width = strlen(txt) * fontsDim[currentFont][1];
-  int height = fontsDim[currentFont][0];
+  if (!txt || !*txt) return;
 
-  int top = (LCDHEIGHT - height) / 2;
-  int left = (LCDWIDTH - width) / 2 - 1;
+  const int MAX_BUF = 96;
+  const int MAX_LINES = 8;
+  const int lineH = fontsDim[currentFont][0] + 1; // espacement vertical
+  const int charW = fontsDim[currentFont][1];
 
-  text(txt, left, top);
+  char buffer[MAX_BUF];
+  strncpy(buffer, txt, MAX_BUF - 1);
+  buffer[MAX_BUF - 1] = '\0';
+
+  char *lines[MAX_LINES];
+  int count = 0;
+
+  lines[count++] = buffer;
+  for (int i = 0; buffer[i] != '\0' && count < MAX_LINES; i++) {
+    if (buffer[i] == '\n') {
+      buffer[i] = '\0';
+      lines[count++] = &buffer[i + 1];
+    }
+  }
+
+  int totalHeight = count * lineH - 1;
+  int top = (LCDHEIGHT - totalHeight) / 2;
+
+  for (int i = 0; i < count; i++) {
+    int width = strlen(lines[i]) * charW;
+    int left = (LCDWIDTH - width) / 2 - 1;
+    text(lines[i], left, top + i * lineH);
+  }
 }
+
 void Display::centerText(const char* const lines[], int count)
 {
     Serial.print("Nb lines : ");  
@@ -213,4 +247,9 @@ void Display::clear()
 void Display::display()
 {
   u8g2.sendBuffer();
+}
+
+int Display::getFontH()
+{
+  return fontsDim[currentFont][0];
 }
