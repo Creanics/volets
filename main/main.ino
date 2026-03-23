@@ -11,132 +11,92 @@ U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2Base(U8G2_R0);
 Display display(u8g2Base);
 
 Menu* menu = nullptr;
-const int nbPinsLeds = 9;
-byte pinsLeds[nbPinsLeds][2] = {{0, 1},{1, 0},{5, 0},{6, 1},{7, 1},{8, 1},{11, 0},{13, 1}};
 
-void cBackTest(){
-  SerialPrintLn("Test fonction callback");
+int motSpeed = 255;
+int motPos = 0;
+int motPosTarget = 0;
+int motSens = 0; // -1 => CCW, 0 => STOP, 1 => CW
+
+int pinAL = 5;
+int pinBL = 6;
+
+int pinDir = 10;
+int pinMag = A0;
+int range = 10; // on se sers de 0...1023 et non de 0...360
+
+void runMotorCW(){
+  motSens = 1;
+  runMotor();
 }
-void toggle(int pinIndex){
-  pinIndex--;
-  if(pinsLeds[pinIndex][1] == 0) pinsLeds[pinIndex][1] = 1;
-  else pinsLeds[pinIndex][1] = 0;
-  digitalWrite(pinsLeds[pinIndex][0], pinsLeds[pinIndex][1] == 0 ? LOW : HIGH);
+void runMotorCCW(){
+  motSens = -1;
+  runMotor();
 }
-void toggle1(){
-  toggle(1);
-}
-void toggle2(){
-  toggle(2);
-}
-void toggle3(){
-  toggle(3);
-}
-void toggle4(){
-  toggle(4);
-}
-void toggle5(){
-  toggle(5);
-}
-void toggle6(){
-  toggle(6);
-}
-void toggle7(){
-  toggle(7);
-}
-void toggle8(){
-  toggle(8);
-}
-void toggle9(){
-  toggle(9);
+void stopMotor(){
+  motSens = 0;
+  runMotor();
 }
 
-void randomToggle(){
-  unsigned long start = millis();
-  int time = 10 * 1000;
-  while(millis() < start + time){
-    toggle(random(1,nbPinsLeds+1));
-    delay(100);
-  }
-}
-void randomToggleSimple(){
-  unsigned long start = millis();
-  int time = 10 * 1000;
-  for(int i = 0; i<nbPinsLeds ; i++){
-    bool state = random(20) >= 10;
-    digitalWrite(pinsLeds[i][0], state ? HIGH : LOW);
-    pinsLeds[i][1] = state ? 1 : 0;
-    delay(50);
+void runMotor(){
+  switch (motSens) {
+    case -1:
+      analogWrite(pinAL, 0);
+      analogWrite(pinBL, motSpeed);
+    case 0:
+      analogWrite(pinAL, 0);
+      analogWrite(pinBL, 0);
+    case 1:
+      analogWrite(pinAL, motSpeed);
+      analogWrite(pinBL, 0);
   }
 }
 
-int waveNbLeds = 4;
-void wave(){
-  for(int i = 0; i<nbPinsLeds ; i++){
-    digitalWrite(pinsLeds[i][0], LOW);
-    delay(50);
-  }
-  unsigned long start = millis();
-  int time = 10 * 1000;
-  while(millis() < start + time){
-    for (int i = 0; i < nbPinsLeds + waveNbLeds + 1; i++){
-      for (int j = 0; j < nbPinsLeds; j++){
-        if (i - waveNbLeds <= j && j < i) digitalWrite(pinsLeds[j][0], HIGH);
-        else digitalWrite(pinsLeds[j][0], LOW);
-      }
-      delay(100);
-    }
-    
-    delay(150);
-  }
-  
-  for(int i = nbPinsLeds-1; i>=0 ; i--){
-    digitalWrite(pinsLeds[i][0], pinsLeds[i][1] == 0 ? LOW : HIGH);
-    delay(25);
-  }
-}
+void setMotorPostion(){
+  motPos = analogRead(A0);
+  if (motPosTarget - range < motPos && motPos < motPosTarget + range) return;
 
-void secondAction(int value){
-  waveNbLeds = value;
-  SerialPrint("waveNbLeds: ");
-  SerialPrint(waveNbLeds);
-  SerialPrint(" | value: ");
-  SerialPrintLn(value);
-  display.clear();
-  display.text("Nb Leds :", 0, 0);
-  display.text(value, 0, (display.getFontH()+1));
-  display.display();
-}
+  if(motPos > motPosTarget) motSens = 1;
+  else motSens = -1;
 
-int pinReset = 12;
-void restartArduino() {
-  digitalWrite(pinReset, HIGH);
-  delay(50);      // appui ~50 ms
-  digitalWrite(pinReset, LOW);
+  runMotor();
+
+  while(motPos < motPosTarget - range || motPosTarget + range < motPos){
+    motPos = analogRead(A0);
+  }
+  stopMotor();
 }
 
 void resetEeprom(){
   for (int i = 0 ; i < EEPROM.length() ; i++) {
     EEPROM.update(i, 0);
   }
-  // reboot
-  restartArduino();
+  display.clear();
+  display.text("Appuyez sur RESET", 0, 0);
+  display.display();
   
 }
+
+void changeSpeed(int value){
+  motSpeed = value;
+  
+  display.clear();
+  display.text("mot speed :", 0, 0);
+  display.text(value, 0, (display.getFontH()+1));
+  display.display();
+}
+void speedChanged(int value){
+  runMotor();
+}
+
 MenuItem menuItems[] = {
-  MenuItem("Led n1", toggle1),
-  MenuItem("Led n2", toggle2),
-  MenuItem("Led n3", toggle3),
-  MenuItem("Led n4", toggle4),
-  MenuItem("Led n5", toggle5),
-  MenuItem("Led n6", toggle6),
-  MenuItem("Led n7", toggle7),
-  MenuItem("Led n8", toggle8),
-  MenuItem("Led n9", toggle9),
-  MenuItem("Random 1+", randomToggle),
-  MenuItem("Random 1", randomToggleSimple),
-  MenuItem("Vague", wave, true, secondAction, waveNbLeds),
-  MenuItem("Reset EEPROM", resetEeprom)
+  
+  MenuItem("CWset speed", speedChanged, true, changeSpeed, motSpeed),
+
+  MenuItem("CW", runMotorCW),
+  MenuItem("STOP", stopMotor),
+  MenuItem("C_CW", runMotorCCW),
+
+  MenuItem("Reset EEPROM", resetEeprom),
 };
 
 // MenuItem menuItems[nbPinsLeds];
@@ -145,8 +105,11 @@ constexpr int MENU_ITEM_COUNT = sizeof(menuItems) / sizeof(menuItems[0]);
 // constexpr int MENU_ITEM_COUNT = nbPinsLeds;
 
 void setup() {
-  digitalWrite(pinReset, LOW); 
-  pinMode(pinReset, OUTPUT);
+  pinMode(pinAL, OUTPUT);
+  pinMode(pinBL, OUTPUT);
+  pinMode(pinDir, OUTPUT);
+  digitalWrite(pinDir, HIGH);
+  pinMode(pinMag, INPUT);
   #ifdef DEBUG
     unsigned long base = millis();
     Serial.begin(9600);
@@ -156,10 +119,6 @@ void setup() {
   SerialPrintLn("setup");
   #endif
 
-  for(int i = 0; i< nbPinsLeds; i++){
-    pinMode(pinsLeds[i][0], OUTPUT);
-    digitalWrite(pinsLeds[i][0], pinsLeds[i][1] == 0 ? LOW : HIGH);
-  }
   display.init();
 
   // SerialPrintLn(MENU_ITEM_COUNT);
@@ -169,4 +128,27 @@ void setup() {
 
 void loop() {
   menu->handle();
+  // int val = analogRead(pinMag);
+  // if(maxVal < val) maxVal = val;
+  // if(val < minVal) minVal = val;
+  // SerialPrint("val => ");
+  // SerialPrint(val);
+  // SerialPrint(" (");
+  // SerialPrint(map(val, 0, 1023, 0, 360));
+  // SerialPrint(") | ");
+  // SerialPrint(minVal);
+  // SerialPrint(" (");
+  // SerialPrint(map(minVal, 0, 1023, 0, 360));
+  // SerialPrint(") / ");
+  // SerialPrint(maxVal);
+  // SerialPrint(" (");
+  // SerialPrint(map(maxVal, 0, 1023, 0, 360));
+  // SerialPrintLn(")");
+
+  for(int i = 90; i <= 270; i+=10 ){
+    motPosTarget = i;
+    setMotorPostion();
+    delay(1000);
+  }
+  // delay(5000);
 }
