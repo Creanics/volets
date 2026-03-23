@@ -1,5 +1,6 @@
 #include "./config.h";
 #include "./src/menu.h";
+#include "./src/motor.h";
 #include "./src/display.h"
 #include "./src/utils.h"
 #include <U8g2lib.h>
@@ -13,57 +14,13 @@ Display display(u8g2Base);
 Menu* menu = nullptr;
 
 int motSpeed = 255;
-int motPos = 0;
-int motPosTarget = 0;
-int motSens = 0; // -1 => CCW, 0 => STOP, 1 => CW
 
-int pinAL = 5;
-int pinBL = 6;
+Motor motLeft(5, 6, motSpeed, A0, 7);
+// Motor motRight(8, 9, motSpeed, A1, 10);
 
-int pinDir = 10;
-int pinMag = A0;
-int range = 10; // on se sers de 0...1023 et non de 0...360
-
-void runMotorCW(){
-  motSens = 1;
-  runMotor();
-}
-void runMotorCCW(){
-  motSens = -1;
-  runMotor();
-}
 void stopMotor(){
-  motSens = 0;
-  runMotor();
-}
-
-void runMotor(){
-  switch (motSens) {
-    case -1:
-      analogWrite(pinAL, 0);
-      analogWrite(pinBL, motSpeed);
-    case 0:
-      analogWrite(pinAL, 0);
-      analogWrite(pinBL, 0);
-    case 1:
-      analogWrite(pinAL, motSpeed);
-      analogWrite(pinBL, 0);
-  }
-}
-
-void setMotorPostion(){
-  motPos = analogRead(A0);
-  if (motPosTarget - range < motPos && motPos < motPosTarget + range) return;
-
-  if(motPos > motPosTarget) motSens = 1;
-  else motSens = -1;
-
-  runMotor();
-
-  while(motPos < motPosTarget - range || motPosTarget + range < motPos){
-    motPos = analogRead(A0);
-  }
-  stopMotor();
+  motLeft.stop();
+  // motRight.stop();
 }
 
 void resetEeprom(){
@@ -84,32 +41,51 @@ void changeSpeed(int value){
   display.text(value, 0, (display.getFontH()+1));
   display.display();
 }
-void speedChanged(int value){
-  runMotor();
+void speedChanged(){
+  motLeft.setSpeed(motSpeed);
+  // motRight.setSpeed(motSpeed);
 }
 
+int leftPos = motLeft.getPosition();
+void setLeft(int value){
+  leftPos = value;
+  
+  display.clear();
+  display.text("position gauche :", 0, 0);
+  display.text(value, 0, (display.getFontH()+1));
+  display.display();
+}
+void leftSetted(){
+  motLeft.moveTo(leftPos);
+}
+
+// int rightPos = motRight.getPosition();
+// void setRight(int value){
+//   rightPos = value;
+  
+//   display.clear();
+//   display.text("position gauche :", 0, 0);
+//   display.text(value, 0, (display.getFontH()+1));
+//   display.display();
+// }
+// void rightSetted(){
+//   motRight.moveTo(rightPos);
+// }
+
+// MenuItem("set right", rightSetted, true, setRight, rightPos),
 MenuItem menuItems[] = {
   
-  MenuItem("CWset speed", speedChanged, true, changeSpeed, motSpeed),
+  MenuItem("set speed", speedChanged, true, changeSpeed, motSpeed),
 
-  MenuItem("CW", runMotorCW),
-  MenuItem("STOP", stopMotor),
-  MenuItem("C_CW", runMotorCCW),
+  MenuItem("set left", leftSetted, true, setLeft, leftPos),
 
   MenuItem("Reset EEPROM", resetEeprom),
 };
 
-// MenuItem menuItems[nbPinsLeds];
 
 constexpr int MENU_ITEM_COUNT = sizeof(menuItems) / sizeof(menuItems[0]);
-// constexpr int MENU_ITEM_COUNT = nbPinsLeds;
 
 void setup() {
-  pinMode(pinAL, OUTPUT);
-  pinMode(pinBL, OUTPUT);
-  pinMode(pinDir, OUTPUT);
-  digitalWrite(pinDir, HIGH);
-  pinMode(pinMag, INPUT);
   #ifdef DEBUG
     unsigned long base = millis();
     Serial.begin(9600);
@@ -128,27 +104,4 @@ void setup() {
 
 void loop() {
   menu->handle();
-  // int val = analogRead(pinMag);
-  // if(maxVal < val) maxVal = val;
-  // if(val < minVal) minVal = val;
-  // SerialPrint("val => ");
-  // SerialPrint(val);
-  // SerialPrint(" (");
-  // SerialPrint(map(val, 0, 1023, 0, 360));
-  // SerialPrint(") | ");
-  // SerialPrint(minVal);
-  // SerialPrint(" (");
-  // SerialPrint(map(minVal, 0, 1023, 0, 360));
-  // SerialPrint(") / ");
-  // SerialPrint(maxVal);
-  // SerialPrint(" (");
-  // SerialPrint(map(maxVal, 0, 1023, 0, 360));
-  // SerialPrintLn(")");
-
-  for(int i = 90; i <= 270; i+=10 ){
-    motPosTarget = i;
-    setMotorPostion();
-    delay(1000);
-  }
-  // delay(5000);
 }
